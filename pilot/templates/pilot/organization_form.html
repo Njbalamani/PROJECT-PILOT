@@ -1,0 +1,13 @@
+{% extends "pilot/base.html" %}
+{% block title %}New organization — ProjectPilot{% endblock %}
+{% block page_label %}Organizations{% endblock %}
+{% block content %}
+<div class="page-head" data-animate><div><span class="kicker">Setup</span><h1>Create organization</h1><p>You will become the owner of this secure data boundary.</p></div></div>
+<div class="card" style="max-width:720px" data-animate>
+  <form method="post" class="form-grid">
+    {% csrf_token %}{{ form.non_field_errors }}
+    {% for field in form %}<div class="field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+    <div class="row"><button class="btn btn-primary" type="submit">Create</button><a class="btn btn-ghost" href="{% url 'organization-list' %}">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

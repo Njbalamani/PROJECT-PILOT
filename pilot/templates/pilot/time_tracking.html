@@ -1,0 +1,45 @@
+{% extends "pilot/base.html" %}
+{% block title %}Time tracking — ProjectPilot{% endblock %}
+{% block page_label %}Time tracking{% endblock %}
+{% block content %}
+<div class="page-head" data-animate><div><span class="kicker">Effort intelligence</span><h1>Time tracking</h1><p>Timers, manual entries and timesheets calculated from stored time records.</p></div></div>
+<div class="grid grid-4" data-animate>
+  <div class="card metric"><span class="label">Period total</span><span class="value">{{ total_seconds|floatformat:0 }}</span><span class="foot">seconds recorded</span></div>
+  <div class="card metric"><span class="label">Hours</span><span class="value">{{ total_hours|default:"0" }}</span><span class="foot">{{ period_start }} → {{ period_end }}</span></div>
+  <div class="card metric"><span class="label">Contributors</span><span class="value">{{ by_user|length }}</span><span class="foot">with recorded time</span></div>
+  <div class="card metric {% if running %}success{% endif %}"><span class="label">Active timer</span><span class="value" style="font-size:20px">{{ running.task.title|default:"None" }}</span><span class="foot">{% if running %}{{ running.duration }} elapsed{% else %}No timer running{% endif %}</span></div>
+</div>
+<div class="grid split-2-1 mt-18">
+  <section class="card">
+    <div class="card-header"><h2>Start a timer</h2></div>
+    {% if running %}<form method="post" class="form-grid">{% csrf_token %}<input type="hidden" name="action" value="timer-stop"><button class="btn" type="submit">■ Stop current timer</button></form>
+    {% else %}
+    <form method="post" class="form-grid">{% csrf_token %}<input type="hidden" name="action" value="timer-start">
+      <div class="field"><label>Task</label><select name="task_id" class="form-control">{% for task in tasks %}<option value="{{ task.id }}">{{ task.title }}</option>{% endfor %}</select></div>
+      <input class="form-control" name="description" placeholder="Work description">
+      <button class="btn btn-primary" type="submit">▶ Start timer</button>
+    </form>{% endif %}
+    <div class="divider"></div>
+    <div class="table-wrap"><table><thead><tr><th>User</th><th>Task</th><th>Start</th><th>Duration</th></tr></thead><tbody>
+      {% for entry in entries %}<tr><td>{{ entry.user }}</td><td><a href="{% url 'task-detail' pk=entry.task_id %}">{{ entry.task.title }}</a></td><td>{{ entry.started_at }}</td><td>{{ entry.duration }}</td></tr>{% empty %}<tr><td colspan="4" class="muted">No entries in this period.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+  <section class="card"><div class="card-header"><h2>Effort by contributor</h2></div><div class="chart-box"><canvas id="effort-chart"></canvas></div></section>
+</div>
+{{ by_user|json_script:"pp-effort" }}
+{% endblock %}
+{% block scripts %}
+{% load static %}
+<script src="{% static 'pilot/vendor/chart.umd.min.js' %}"></script>
+<script src="{% static 'pilot/js/charts.js' %}"></script>
+<script>
+  const effort = JSON.parse(document.getElementById('pp-effort').textContent);
+  PPChart('effort-chart', {
+    type: 'bar',
+    data: {
+      labels: effort.map(x => x.user),
+      datasets: [{ label: 'Hours', data: effort.map(x => +(x.seconds / 3600).toFixed(2)), backgroundColor: 'rgba(90,169,255,.65)', borderRadius: 8 }]
+    }
+  });
+</script>
+{% endblock %}

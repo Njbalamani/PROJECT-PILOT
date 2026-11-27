@@ -1,0 +1,49 @@
+{% extends "pilot/base.html" %}
+{% block title %}AI assistant — {{ project.name }}{% endblock %}
+{% block page_label %}{{ project.code }} · Assistant{% endblock %}
+{% block content %}
+<div class="page-head" data-animate>
+  <div><span class="kicker">Predictive delivery intelligence</span><h1>AI Project Assistant</h1><p>Recommendations for {{ project.name }} are derived from stored tasks, dates, comments, activity and time records.</p></div>
+  <a class="btn" href="{% url 'project-detail' pk=project.pk %}">Back to project</a>
+</div>
+<div class="card" style="border-color:rgba(212,175,55,.35)" data-animate>
+  <div class="row"><span class="badge gold">PREDICTION ENGINE</span><span class="muted small">{{ insights.model }} · generated {{ insights.generated_at }}</span></div>
+  <p class="muted" style="margin-bottom:0">{{ insights.disclaimer }}</p>
+</div>
+<div class="grid grid-4 mt-18" data-animate>
+  <div class="card metric"><span class="label">Tasks analysed</span><span class="value">{{ insights.data_points.tasks }}</span></div>
+  <div class="card metric"><span class="label">Open tasks</span><span class="value">{{ insights.data_points.open_tasks }}</span></div>
+  <div class="card metric danger"><span class="label">Overdue</span><span class="value">{{ insights.data_points.overdue_tasks }}</span></div>
+  <div class="card metric"><span class="label">Activity events · 14d</span><span class="value">{{ insights.data_points.activity_events }}</span></div>
+</div>
+<div class="grid grid-2 mt-18">
+  <section class="card">
+    <div class="card-header"><h2>Schedule risk &amp; activity</h2><span class="badge gold">Prediction</span></div>
+    <div class="stack">
+      <div class="card" style="box-shadow:none"><span class="badge {% if insights.schedule_risk.severity == 'high' %}red{% elif insights.schedule_risk.severity == 'low' %}green{% else %}gold{% endif %}">{{ insights.schedule_risk.severity|upper }}</span>
+        <h3 style="color:#fff;margin:10px 0 6px">{{ insights.schedule_risk.title }}</h3><p class="muted">{{ insights.schedule_risk.detail }}</p>
+        <small class="gold">Confidence: {{ insights.schedule_risk.confidence|floatformat:2 }} · {{ insights.schedule_risk.confidence_note|default:insights.schedule_risk.evidence|default:"" }}</small>
+      </div>
+      <div class="card" style="box-shadow:none"><span class="badge blue">SUMMARY</span><h3 style="color:#fff;margin:10px 0 6px">{{ insights.activity_summary.title }}</h3><p class="muted">{{ insights.activity_summary.detail }}</p></div>
+    </div>
+  </section>
+  <section class="card">
+    <div class="card-header"><h2>Priority recommendations</h2><span class="card-sub">Predictions, not directives</span></div>
+    <ul class="list">{% for item in insights.priority_recommendations %}<li><div class="spread"><strong>{{ item.title }}</strong><span class="badge gold">{{ item.recommended_priority|upper }}</span></div>
+      <small class="muted">Current: {{ item.current_priority }} · Confidence {{ item.confidence|floatformat:2 }} · {{ item.evidence }}</small></li>
+    {% empty %}<li class="muted">No priority changes are predicted from the current signals.</li>{% endfor %}</ul>
+  </section>
+</div>
+<div class="grid grid-2 mt-18">
+  <section class="card">
+    <div class="card-header"><h2>Overdue signals</h2></div>
+    <ul class="list">{% for item in insights.predictions %}<li><span class="badge red">PREDICTION</span><h3 style="color:#fff;margin:8px 0">{{ item.title }}</h3><p class="muted">{{ item.detail }}</p><small class="gold">Confidence {{ item.confidence|floatformat:2 }} · {{ item.evidence }}</small></li>{% empty %}<li class="muted">No overdue signals detected.</li>{% endfor %}</ul>
+  </section>
+  <section class="card">
+    <div class="card-header"><h2>Resource allocation</h2></div>
+    <ul class="list">{% for item in insights.resource_recommendations %}<li><span class="badge gold">PREDICTION</span><h3 style="color:#fff;margin:8px 0">{{ item.title }}</h3><p class="muted">{{ item.detail }}</p><small class="gold">Confidence {{ item.confidence|floatformat:2 }}</small></li>{% empty %}<li class="muted">Workload is balanced according to the current heuristic.</li>{% endfor %}</ul>
+    <div class="divider"></div>
+    <div class="table-wrap"><table><thead><tr><th>Member</th><th>Open tasks</th><th>Estimated hours</th></tr></thead><tbody>{% for item in insights.workload %}<tr><td>{{ item.user }}</td><td>{{ item.open_tasks }}</td><td>{{ item.estimated_hours }}</td></tr>{% empty %}<tr><td colspan="3" class="muted">No assignments yet.</td></tr>{% endfor %}</tbody></table></div>
+  </section>
+</div>
+{% endblock %}

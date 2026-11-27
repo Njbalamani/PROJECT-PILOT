@@ -1,0 +1,10 @@
+{% extends "pilot/base.html" %}
+{% block title %}Reports — ProjectPilot{% endblock %}
+{% block page_label %}Project reports{% endblock %}
+{% block content %}
+<div class="page-head" data-animate><div><span class="kicker">Scheduled intelligence</span><h1>Project reports</h1><p>Generated periodically from current delivery metrics by the Celery worker.</p></div></div>
+<div class="card"><div class="table-wrap"><table><thead><tr><th>Report</th><th>Period</th><th>Summary</th><th>Created</th></tr></thead><tbody>
+  {% for report in reports %}<tr><td><strong>{{ report.title }}</strong><br><small class="muted">{{ report.project.code }}</small></td><td>{{ report.period_start }} → {{ report.period_end }}</td><td>{{ report.summary }}</td><td>{{ report.created_at|date:"M d, Y H:i" }}</td></tr>
+  {% empty %}<tr><td colspan="4" class="muted">No reports generated yet.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

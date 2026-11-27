@@ -1,0 +1,20 @@
+{% extends "pilot/base.html" %}
+{% block title %}Projects — ProjectPilot{% endblock %}
+{% block page_label %}Projects{% endblock %}
+{% block content %}
+<div class="page-head" data-animate>
+  <div><span class="kicker">Portfolio</span><h1>Projects</h1><p>Every project, objective, milestone and task is stored in your organization's isolated dataset.</p></div>
+  <a class="btn btn-primary" href="{% url 'project-create' %}">+ New project</a>
+</div>
+<div class="grid grid-3">
+  {% for project in projects %}
+  <a class="card" href="{% url 'project-detail' pk=project.pk %}" data-animate>
+    <div class="spread"><span class="badge {{ project.status|lower }}">{{ project.get_status_display }}</span><span class="small muted">{{ project.code }}</span></div>
+    <h2 style="color:#fff;margin:14px 0 5px">{{ project.name }}</h2>
+    <p class="muted small">{{ project.objectives|truncatechars:120|default:project.description|default:"No objectives recorded." }}</p>
+    <div class="progress-track mt-18"><span style="width:{{ project.progress }}%"></span></div>
+    <div class="spread small muted" style="margin-top:8px"><span>{{ project.progress }}% complete</span><span>{{ project.tasks.count }} tasks</span></div>
+  </a>
+  {% empty %}<div class="empty">No projects yet. Create one to start planning delivery.</div>{% endfor %}
+</div>
+{% endblock %}

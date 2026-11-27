@@ -1,0 +1,91 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <meta name="description" content="ProjectPilot — enterprise project management and team collaboration.">
+  <link rel="icon" type="image/svg+xml" href="{% static 'pilot/favicon.svg' %}">
+  <title>{% block title %}ProjectPilot{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'pilot/css/app.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body data-organization-id="{{ active_organization.id|default:'' }}">
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+
+  {% if user.is_authenticated %}
+  <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle navigation">☰</button>
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="{% url 'dashboard' %}">
+      <span class="brand-mark">P</span>
+      <span class="brand-name">Project<span>Pilot</span></span>
+    </a>
+
+    {% if active_organization %}
+    <form class="org-switcher" method="post" action="{% url 'organization-switch' %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.path }}">
+      <select name="organization_id" onchange="this.form.submit()" aria-label="Active organization">
+        {% for org in organizations %}
+        <option value="{{ org.id }}" {% if org.id == active_organization.id %}selected{% endif %}>{{ org.name }}</option>
+        {% endfor %}
+      </select>
+    </form>
+    <div class="org-role">{{ active_role|default:"member"|title }} workspace</div>
+    {% endif %}
+
+    <nav class="nav">
+      <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"><span>◈</span> Overview</a>
+      <a href="{% url 'project-list' %}" class="{% if 'project' in request.resolver_match.url_name %}active{% endif %}"><span>▤</span> Projects</a>
+      <a href="{% url 'organization-list' %}" class="{% if 'organization' in request.resolver_match.url_name %}active{% endif %}"><span>⌂</span> Organizations</a>
+      <a href="{% url 'time-tracking' %}" class="{% if request.resolver_match.url_name == 'time-tracking' %}active{% endif %}"><span>◷</span> Time Tracking</a>
+      <a href="{% url 'analytics' %}" class="{% if request.resolver_match.url_name == 'analytics' %}active{% endif %}"><span>▥</span> Analytics</a>
+      <a href="{% url 'activity' %}" class="{% if request.resolver_match.url_name == 'activity' %}active{% endif %}"><span>↻</span> Activity</a>
+      <a href="{% url 'notifications' %}" class="{% if request.resolver_match.url_name == 'notifications' %}active{% endif %}"><span>◇</span> Notifications
+        {% if unread_notifications %}<em class="nav-count">{{ unread_notifications }}</em>{% endif %}
+      </a>
+    </nav>
+    <div class="sidebar-foot">
+      <a href="{% url 'api-docs' %}" target="_blank" rel="noopener">API Documentation ↗</a>
+      <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}<button class="link-button" type="submit">Sign out</button>
+      </form>
+    </div>
+  </aside>
+  {% endif %}
+
+  <div class="page-wrap {% if not user.is_authenticated %}public{% endif %}">
+    {% if user.is_authenticated %}
+    <header class="topbar glass">
+      <div class="breadcrumb">
+        <span class="eyebrow">PROJECTPILOT</span>
+        <strong>{% block page_label %}Workspace{% endblock %}</strong>
+      </div>
+      <div class="topbar-actions">
+        <a class="icon-button" href="{% url 'notifications' %}" aria-label="Notifications">◇
+          {% if unread_notifications %}<span class="dot">{{ unread_notifications }}</span>{% endif %}
+        </a>
+        <a class="avatar-chip" href="{% url 'dashboard' %}" title="{{ user.get_full_name }}">{{ user.first_name|slice:":1"|default:user.username|slice:":1" }}</a>
+      </div>
+    </header>
+    {% endif %}
+
+    <main class="content">
+      {% if messages %}
+      <div class="messages">
+        {% for message in messages %}<div class="alert {{ message.tags }}">{{ message }}</div>{% endfor %}
+      </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <div id="toast-stack" aria-live="polite"></div>
+
+  <script src="{% static 'pilot/vendor/gsap.min.js' %}"></script>
+  <script src="{% static 'pilot/vendor/ScrollTrigger.min.js' %}"></script>
+  <script src="{% static 'pilot/js/main.js' %}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

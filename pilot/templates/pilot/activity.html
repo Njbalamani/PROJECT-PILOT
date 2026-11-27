@@ -1,0 +1,11 @@
+{% extends "pilot/base.html" %}
+{% block title %}Activity — ProjectPilot{% endblock %}
+{% block page_label %}Activity feed{% endblock %}
+{% block content %}
+<div class="page-head" data-animate><div><span class="kicker">Audit-able collaboration</span><h1>Organization activity</h1><p>A chronological record of project, task, comment and automation events.</p></div></div>
+<section class="card"><div class="timeline" id="global-activity">
+  {% for item in activities %}<div class="timeline-item" style="opacity:1;transform:none"><strong>{{ item.actor|default:"System" }}</strong> {{ item.verb }}
+    <small>{{ item.description }} · {% if item.project %}{{ item.project.code }} · {% endif %}{{ item.created_at|timesince }} ago</small></div>
+  {% empty %}<div class="empty">No activity yet.</div>{% endfor %}
+</div></section>
+{% endblock %}

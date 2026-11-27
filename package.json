@@ -1,0 +1,13 @@
+{
+  "name": "projectpilot-vendor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local copies of frontend libraries used by ProjectPilot.",
+  "dependencies": {
+    "chart.js": "^4.5.0",
+    "gsap": "^3.14.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "three": "^0.180.0"
+  }
+}

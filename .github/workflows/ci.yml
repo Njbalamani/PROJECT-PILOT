@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: projectpilot
+          POSTGRES_USER: projectpilot
+          POSTGRES_PASSWORD: projectpilot
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DEBUG: "False"
+      SECRET_KEY: ci-only-secret-key-abcdefghijklmnopqrstuvwxyz0123456789
+      ALLOWED_HOSTS: localhost,127.0.0.1,testserver
+      CSRF_TRUSTED_ORIGINS: http://localhost,http://127.0.0.1
+      SECURE_SSL_REDIRECT: "False"
+      DATABASE_URL: postgresql://projectpilot:projectpilot@localhost:5432/projectpilot
+      REDIS_URL: redis://localhost:6379/1
+      CELERY_BROKER_URL: redis://localhost:6379/0
+      CELERY_RESULT_BACKEND: redis://localhost:6379/0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: python -m pip install --upgrade pip
+      - run: pip install -r requirements-dev.txt
+      - run: python manage.py migrate --noinput
+      - run: python manage.py check
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: python manage.py makemigrations --check --dry-run
+      - run: coverage run manage.py test pilot -v 2
+      - run: coverage report
+      - run: python manage.py spectacular --validate --fail-on-warn --file /tmp/projectpilot-openapi.yaml
+      - run: python manage.py collectstatic --noinput
+        env:
+          DEBUG: "False"
+      - run: python manage.py check --deploy
+        env:
+          DEBUG: "False"
+          SECURE_SSL_REDIRECT: "True"
