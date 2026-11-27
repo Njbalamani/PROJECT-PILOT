@@ -3,7 +3,7 @@
 ## Windows development setup
 
 1. Open PowerShell in the project directory:
-   `C:\Users\bmani\OneDrive\Desktop\Project-Pilot`
+   `C:\Users\bmani\OneDrive\Desktop\Project-Pilot\Project-Pilot`
 2. Create and activate a virtual environment:
    ```powershell
    py -m venv .venv

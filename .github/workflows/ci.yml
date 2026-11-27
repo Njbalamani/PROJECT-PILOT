@@ -9,6 +9,9 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Project-Pilot
     services:
       postgres:
         image: postgres:16
@@ -48,6 +51,7 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
+          cache-dependency-path: Project-Pilot/requirements.txt
       - run: python -m pip install --upgrade pip
       - run: pip install -r requirements-dev.txt
       - run: python manage.py migrate --noinput
