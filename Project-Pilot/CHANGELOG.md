@@ -15,6 +15,7 @@ All notable changes to ProjectPilot are documented in this file.
 - Request tracing, security headers, database indexes, and report uniqueness constraints.
 - Web-flow, permission, serializer-validation, and API error-contract regression coverage.
 - Professional README with architecture, request-flow, data-model, and CI flow diagrams plus explicit installation commands.
+- Deployable application layout under `Project-Pilot/` with a repository-level README index and CI configuration.
 
 ### Fixed
 
