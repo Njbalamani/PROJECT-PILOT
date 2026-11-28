@@ -1,0 +1,19 @@
+{% extends "pilot/base.html" %}
+{% block title %}Organizations — ProjectPilot{% endblock %}
+{% block page_label %}Organizations{% endblock %}
+{% block content %}
+<div class="page-head" data-animate>
+  <div><span class="kicker">Governance boundary</span><h1>Organizations</h1><p>Each organization has isolated projects, memberships, data and audit logs.</p></div>
+  <a class="btn btn-primary" href="{% url 'organization-create' %}">+ New organization</a>
+</div>
+<div class="grid grid-3">
+  {% for organization in organizations %}
+  <a class="card" href="{% url 'organization-detail' pk=organization.pk %}" data-animate>
+    <span class="badge gold">{{ organization.memberships.count }} members</span>
+    <h2 style="color:#fff;margin:14px 0 6px">{{ organization.name }}</h2>
+    <p class="muted small">{{ organization.description|truncatechars:120|default:"No description" }}</p>
+    <div class="spread small muted"><span>{{ organization.projects.count }} projects</span><span>Owner: {{ organization.owner }}</span></div>
+  </a>
+  {% empty %}<div class="empty">No organizations available.</div>{% endfor %}
+</div>
+{% endblock %}

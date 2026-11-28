@@ -1,0 +1,31 @@
+{% extends "pilot/base.html" %}
+{% block title %}Sign in — ProjectPilot{% endblock %}
+{% block content %}
+<div class="auth-shell">
+  <section class="auth-visual">
+    <span class="kicker">Secure enterprise workspace</span>
+    <h1>Project delivery,<br><span>under control.</span></h1>
+    <p>Authenticate to access your organization's projects, live boards, collaboration streams, timesheets and predictive delivery analytics.</p>
+    <div class="auth-points">
+      <div class="auth-point">◇ Organization-isolated data</div>
+      <div class="auth-point">◷ Real-time activity feed</div>
+      <div class="auth-point">▥ Evidence-based analytics</div>
+      <div class="auth-point">⌁ Protected WebSocket streams</div>
+    </div>
+  </section>
+  <section class="auth-form-wrap">
+    <div class="card auth-card" data-animate>
+      <a class="brand" href="{% url 'home' %}"><span class="brand-mark">P</span><span class="brand-name">Project<span>Pilot</span></span></a>
+      <h2 style="margin:0 0 4px;color:#fff">Welcome back</h2>
+      <p class="muted small">Enter your credentials to continue.</p>
+      <form method="post" class="form-grid mt-18">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form %}<div class="field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+        <button class="btn btn-primary" type="submit">Sign in</button>
+      </form>
+      <p class="muted small" style="margin-top:18px">New here? <a class="gold" href="{% url 'signup' %}">Create an organization</a></p>
+    </div>
+  </section>
+</div>
+{% endblock %}

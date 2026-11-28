@@ -1,0 +1,80 @@
+{% extends "pilot/base.html" %}
+{% block title %}{{ task.title }} — ProjectPilot{% endblock %}
+{% block page_label %}{{ task.project.code }} · Task{% endblock %}
+{% block content %}
+<div class="page-head" data-animate>
+  <div><span class="kicker">{{ task.project.code }} · {{ task.get_priority_display }} priority</span><h1>{{ task.title }}</h1>
+    <p>{{ task.description|default:"No description provided." }}</p>
+    <div class="row mt-18"><span class="badge {% if task.status == 'completed' %}green{% elif task.status == 'in_progress' %}blue{% else %}gray{% endif %}">{{ task.get_status_display }}</span>
+      <span class="badge gold">{{ task.actual_hours }}h logged</span>
+      {% if task.is_overdue %}<span class="badge red">Overdue since {{ task.due_date }}</span>{% elif task.due_date %}<span class="badge blue">Due {{ task.due_date }}</span>{% endif %}
+      <span class="badge gray">{{ task.assignee|default:"Unassigned" }}</span></div>
+  </div>
+  <div class="head-actions">{% if can_edit %}<a class="btn" href="{% url 'task-edit' pk=task.pk %}">Edit task</a>{% endif %}<a class="btn" href="{% url 'board' pk=task.project_id %}">Board</a></div>
+</div>
+
+<div class="grid split-2-1">
+  <div class="stack">
+    <section class="card">
+      <div class="card-header"><h2>Discussion</h2><span class="card-sub">Use @username to mention teammates</span></div>
+      <ul class="list">
+        {% for comment in comments %}
+        <li><div class="spread"><strong>{{ comment.author.get_full_name }}</strong><small class="muted">{{ comment.created_at|timesince }} ago</small></div><p class="muted">{{ comment.body|linebreaksbr }}</p></li>
+        {% empty %}<li class="muted">No comments yet.</li>{% endfor %}
+      </ul>
+      <form method="post" class="form-grid mt-18">{% csrf_token %}<input type="hidden" name="action" value="comment">
+        {{ comment_form.body }}<button class="btn btn-primary" type="submit">Post comment</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="card-header"><h2>Attachments</h2></div>
+      <ul class="list">{% for attachment in attachments %}<li><div class="spread"><div><a href="{% url 'attachment-download' attachment.id %}" target="_blank" rel="noopener">{{ attachment.original_name }}</a><br><small class="muted">{{ attachment.size_bytes|filesizeformat }} · {{ attachment.uploader|default:"Unknown" }}</small></div></div></li>{% empty %}<li class="muted">No files attached.</li>{% endfor %}</ul>
+      <form method="post" enctype="multipart/form-data" class="form-grid mt-18">{% csrf_token %}<input type="hidden" name="action" value="attachment">
+        {{ attachment_form.file }}<button class="btn" type="submit">Upload file</button>
+      </form>
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="card">
+      <div class="card-header"><h2>Workflow</h2></div>
+      {% if can_edit %}
+      <form method="post" class="form-grid">{% csrf_token %}<input type="hidden" name="action" value="status">
+        <div class="field"><label>Status</label><select name="status" class="form-control">{% for value,label in task.STATUSES %}<option value="{{ value }}" {% if value == task.status %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+        <button class="btn btn-primary" type="submit">Update status</button>
+      </form>
+      {% else %}<p class="muted">You have read-only access to this task.</p>{% endif %}
+    </section>
+
+    <section class="card">
+      <div class="card-header"><h2>Time tracking</h2></div>
+      {% if running %}<p class="muted">Running: <span class="gold">{{ running.task.title }}</span> · {{ running.duration }}</p>{% endif %}
+      {% if can_edit %}
+      <div class="stack">
+        <form method="post" class="stack">{% csrf_token %}<input type="hidden" name="action" value="timer-start">
+          <input class="form-control" name="description" placeholder="What are you working on?">
+          <button class="btn btn-primary" type="submit">▶ Start timer</button>
+        </form>
+        <form method="post">{% csrf_token %}<input type="hidden" name="action" value="timer-stop"><button class="btn" type="submit">■ Stop timer</button></form>
+      </div>
+      {% endif %}
+      <div class="divider"></div>
+      <form method="post" class="form-grid">{% csrf_token %}<input type="hidden" name="action" value="manual-time">
+        <div class="field"><label>Manual entry</label>{{ time_form.description }}</div>
+        <div class="form-row"><div class="field">{{ time_form.started_at }}</div><div class="field">{{ time_form.ended_at }}</div></div>
+        <button class="btn" type="submit">Record time</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="card-header"><h2>Task activity</h2></div>
+      <div class="timeline">{% for item in activities %}<div class="timeline-item" style="opacity:1;transform:none"><strong>{{ item.actor|default:"System" }}</strong> {{ item.verb }}<small>{{ item.created_at|timesince }} ago</small></div>{% empty %}<div class="empty">No task activity yet.</div>{% endfor %}</div>
+    </section>
+  </div>
+</div>
+
+<section class="card mt-18"><div class="card-header"><h2>Time entries</h2></div><div class="table-wrap"><table><thead><tr><th>User</th><th>Description</th><th>Started</th><th>Duration</th></tr></thead><tbody>
+  {% for entry in time_entries %}<tr><td>{{ entry.user }}</td><td>{{ entry.description|default:"—" }}</td><td>{{ entry.started_at }}</td><td><span class="badge gold">{{ entry.duration }}</span></td></tr>{% empty %}<tr><td colspan="4" class="muted">No time recorded.</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}

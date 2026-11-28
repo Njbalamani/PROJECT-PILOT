@@ -1,0 +1,31 @@
+{% extends "pilot/base.html" %}
+{% block title %}Create account — ProjectPilot{% endblock %}
+{% block content %}
+<div class="auth-shell">
+  <section class="auth-visual">
+    <span class="kicker">Start in minutes</span>
+    <h1>Your portfolio,<br><span>beautifully governed.</span></h1>
+    <p>Registration creates your first organization and assigns you the owner role. Every subsequent project, task and metric is derived from your team's real activity.</p>
+    <div class="auth-points">
+      <div class="auth-point">⌂ Automatic organization setup</div>
+      <div class="auth-point">▤ Projects and milestones</div>
+      <div class="auth-point">◇ Live collaboration</div>
+      <div class="auth-point">↻ Complete audit trail</div>
+    </div>
+  </section>
+  <section class="auth-form-wrap">
+    <div class="card auth-card" data-animate>
+      <a class="brand" href="{% url 'home' %}"><span class="brand-mark">P</span><span class="brand-name">Project<span>Pilot</span></span></a>
+      <h2 style="margin:0 0 4px;color:#fff">Create your workspace</h2>
+      <p class="muted small">No sample data. Your workspace starts empty and real.</p>
+      <form method="post" class="form-grid mt-18">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form %}<div class="field">{{ field.label_tag }}{{ field }}{{ field.errors }}{{ field.help_text }}</div>{% endfor %}
+        <button class="btn btn-primary" type="submit">Create organization</button>
+      </form>
+      <p class="muted small" style="margin-top:18px">Already registered? <a class="gold" href="{% url 'login' %}">Sign in</a></p>
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "pilot/base.html" %}
+{% block title %}Notifications — ProjectPilot{% endblock %}
+{% block page_label %}Notifications{% endblock %}
+{% block content %}
+<div class="page-head" data-animate><div><span class="kicker">Signal center</span><h1>Notifications</h1><p>Assignments, comments, mentions, deadline scans and board changes, delivered from the backend.</p></div>
+  <form method="post">{% csrf_token %}<input type="hidden" name="action" value="read-all"><button class="btn" type="submit">Mark all read</button></form>
+</div>
+<div class="card">
+  <ul class="list">{% for item in notifications %}
+    <li><div class="spread"><div><strong>{{ item.title }}</strong><br><small class="muted">{{ item.body }} · {{ item.created_at|timesince }} ago</small></div>
+      <div class="row">{% if not item.read_at %}<span class="badge gold">Unread</span>{% else %}<span class="badge gray">Read</span>{% endif %}
+        {% if item.link %}<a class="btn btn-sm" href="{{ item.link }}">Open</a>{% endif %}
+        <form method="post">{% csrf_token %}<input type="hidden" name="notification_id" value="{{ item.id }}"><button class="btn btn-sm" type="submit">Mark read</button></form>
+      </div></div></li>
+    {% empty %}<li class="muted">No notifications recorded.</li>{% endfor %}</ul>
+</div>
+{% endblock %}

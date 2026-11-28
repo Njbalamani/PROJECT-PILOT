@@ -1,0 +1,11 @@
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.svg text eol=lf
+package-lock.json text eol=lf
+pilot/static/pilot/vendor/*.min.js whitespace=-trailing-space,-blank-at-eof

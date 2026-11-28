@@ -1,0 +1,117 @@
+{% extends "pilot/base.html" %}
+{% load static %}
+{% block title %}Overview — ProjectPilot{% endblock %}
+{% block page_label %}{{ active_organization.name|default:"Organization" }}{% endblock %}
+{% block content %}
+<div class="page-head" data-animate>
+  <div>
+    <span class="kicker">Organization command center</span>
+    <h1>Good to see you, {{ user.first_name|default:user.username }}.</h1>
+    <p>Live portfolio health, delivery signals and team activity for {{ active_organization.name }}.</p>
+  </div>
+  <div class="head-actions">
+    <a class="btn btn-primary" href="{% url 'project-create' %}">+ New project</a>
+    <a class="btn" href="{% url 'organization-detail' pk=active_organization.id %}">Manage organization</a>
+  </div>
+</div>
+
+<div class="grid grid-4" data-animate>
+  <div class="card metric"><span class="label">Total projects</span><span class="value">{{ metrics.total_projects }}</span><span class="foot">{{ metrics.planning_projects }} planning · {{ metrics.on_hold_projects }} on hold</span></div>
+  <div class="card metric success"><span class="label">Active projects</span><span class="value">{{ metrics.active_projects }}</span><span class="foot">{{ metrics.completed_projects }} completed</span></div>
+  <div class="card metric danger"><span class="label">Overdue tasks</span><span class="value">{{ metrics.overdue_tasks }}</span><span class="foot">{{ metrics.due_today_tasks }} due today</span></div>
+  <div class="card metric"><span class="label">Completion rate</span><span class="value">{{ metrics.completion_rate }}%</span><span class="foot">{{ metrics.completed_tasks }} of {{ metrics.total_tasks }} tasks</span></div>
+</div>
+
+<div class="grid split-2-1 mt-18">
+  <section class="card" data-animate>
+    <div class="card-header"><h2>Portfolio health</h2><span class="card-sub">Derived from task records</span></div>
+    <div class="chart-box"><canvas id="status-chart"></canvas></div>
+  </section>
+  <section class="card" data-animate>
+    <div class="card-header"><h2>Delivery signal</h2><span class="badge gold">Live model</span></div>
+    <div style="display:grid;place-items:center;min-height:230px">
+      <canvas id="delivery-orb" style="width:100%;height:230px"></canvas>
+    </div>
+    <p class="muted small" style="text-align:center">{{ metrics.team_members }} members · {{ metrics.total_milestones }} milestones</p>
+  </section>
+</div>
+
+<div class="grid split-2-1 mt-18">
+  <section class="card" data-animate>
+    <div class="card-header"><h2>Active projects</h2><a class="btn btn-sm" href="{% url 'project-list' %}">View all</a></div>
+    {% if projects %}
+    <div class="table-wrap"><table>
+      <thead><tr><th>Project</th><th>Status</th><th>Manager</th><th>Progress</th></tr></thead>
+      <tbody>
+        {% for project in projects %}
+        <tr>
+          <td><a href="{% url 'project-detail' pk=project.pk %}">{{ project.code }} · {{ project.name }}</a><br><small class="muted">{{ project.workspace.name }}</small></td>
+          <td><span class="badge {% if project.status == 'active' %}green{% elif project.is_overdue %}red{% else %}blue{% endif %}">{{ project.get_status_display }}</span></td>
+          <td>{{ project.manager|default:"Unassigned" }}</td>
+          <td style="min-width:130px"><div class="progress-track"><span style="width:{{ project.progress }}%"></span></div><small class="muted">{{ project.progress }}%</small></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}<div class="empty">No projects yet. Create the first one to populate this dashboard.</div>{% endif %}
+  </section>
+
+  <section class="card" data-animate>
+    <div class="card-header"><h2>Team workload</h2><span class="card-sub">Open tasks</span></div>
+    <div class="chart-box"><canvas id="workload-chart"></canvas></div>
+  </section>
+</div>
+
+<div class="grid grid-2 mt-18">
+  <section class="card" data-animate>
+    <div class="card-header"><h2>Activity stream</h2><a class="btn btn-sm" href="{% url 'activity' %}">Full feed</a></div>
+    <div class="timeline" id="activity-timeline">
+      {% for item in activities %}
+      <div class="timeline-item" style="opacity:1;transform:none"><strong>{{ item.actor|default:"System" }}</strong> {{ item.verb }}<small>{{ item.description }} · {{ item.created_at|timesince }} ago</small></div>
+      {% empty %}<div class="empty">Activity will appear here as your team works.</div>{% endfor %}
+    </div>
+  </section>
+  <div class="stack">
+    <section class="card">
+      <div class="card-header"><h2>Upcoming milestones</h2></div>
+      <ul class="list">
+        {% for milestone in milestones %}
+        <li><div class="row spread"><div><strong>{{ milestone.title }}</strong><br><small>{{ milestone.project.code }} · {{ milestone.due_date|default:"No date" }}</small></div><span class="badge gold">Pending</span></div></li>
+        {% empty %}<li class="muted">No pending milestones.</li>{% endfor %}
+      </ul>
+    </section>
+    <section class="card">
+      <div class="card-header"><h2>Unread notifications</h2><a class="btn btn-sm" href="{% url 'notifications' %}">Open</a></div>
+      <ul class="list">
+        {% for item in notifications %}<li><strong>{{ item.title }}</strong><br><small class="muted">{{ item.created_at|timesince }} ago</small></li>{% empty %}<li class="muted">You are all caught up.</li>{% endfor %}
+      </ul>
+    </section>
+  </div>
+</div>
+
+{{ metrics|json_script:"pp-metrics" }}
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'pilot/vendor/chart.umd.min.js' %}"></script>
+<script src="{% static 'pilot/js/charts.js' %}"></script>
+<script type="module" src="{% static 'pilot/js/three-viz.js' %}"></script>
+<script>
+  const metrics = JSON.parse(document.getElementById('pp-metrics').textContent);
+  PPChart('status-chart', {
+    type: 'doughnut',
+    data: {
+      labels: metrics.status_breakdown.map(x => x.status),
+      datasets: [{ data: metrics.status_breakdown.map(x => x.count), backgroundColor: ['#8997b0','#5aa9ff','#9d7bff','#d4af37'], borderColor: '#0a1122', borderWidth: 3 }]
+    },
+    options: { cutout: '68%', plugins: { legend: { position: 'right' } } }
+  });
+  PPChart('workload-chart', {
+    type: 'bar',
+    data: {
+      labels: metrics.team_workload.map(x => x.name || x.username),
+      datasets: [{ label: 'Open tasks', data: metrics.team_workload.map(x => x.open_tasks), backgroundColor: 'rgba(212,175,55,.7)', borderRadius: 8 }]
+    }
+  });
+</script>
+{% endblock %}

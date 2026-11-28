@@ -1,0 +1,42 @@
+{% extends "pilot/base.html" %}
+{% load static %}
+{% block title %}{{ project.name }} board — ProjectPilot{% endblock %}
+{% block page_label %}{{ project.code }} · Board{% endblock %}
+{% block content %}
+<div class="page-head" data-animate>
+  <div><span class="kicker">Live Kanban</span><h1>{{ project.name }}</h1><p>Drag cards between columns. Every move is validated, persisted and broadcast to connected teammates.</p></div>
+  <div class="head-actions"><a class="btn btn-primary" href="{% url 'task-create' project_pk=project.pk %}">+ New task</a><a class="btn" href="{% url 'project-detail' pk=project.pk %}">Project overview</a></div>
+</div>
+<div class="tabs">
+  <a href="{% url 'project-detail' pk=project.pk %}">Overview</a><a class="active" href="{% url 'board' pk=project.pk %}">Kanban</a>
+  <a href="{% url 'collaboration' project_pk=project.pk %}">Collaboration</a><a href="{% url 'assistant' project_pk=project.pk %}">Assistant</a>
+</div>
+<div id="kanban-root"></div>
+<div id="kanban-fallback" class="kanban-wrap">
+  {% for column in columns %}
+  <section class="kanban-column"><div class="column-head"><h3>{{ column.label }}</h3><span class="count">{{ column.tasks|length }}</span></div>
+    {% for task in column.tasks %}
+    <article class="task-card"><div class="priority-strip priority-{{ task.priority }}"></div><h4>{{ task.title }}</h4><p>{{ task.description }}</p>
+      <div class="card-meta"><span>{{ task.assignee }}</span><span>{{ task.due|default:"No due date" }}</span></div>
+      <div class="card-meta" style="margin-top:8px"><span>{{ task.comments }} comments</span><a class="btn btn-sm" href="{% url 'task-detail' pk=task.id %}">Open</a></div></article>
+    {% empty %}<div class="empty small">No tasks in this column.</div>{% endfor %}
+  </section>
+  {% endfor %}
+</div>
+{{ board_data|json_script:"pp-board-data" }}
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'pilot/vendor/react.production.min.js' %}"></script>
+<script src="{% static 'pilot/vendor/react-dom.production.min.js' %}"></script>
+<script>
+  (function () {
+    const node = document.getElementById('pp-board-data');
+    const data = JSON.parse(node.textContent);
+    data.projectId = {{ project.id }};
+    data.canEdit = {% if can_edit %}true{% else %}false{% endif %};
+    data.ws = '/ws/projects/' + {{ project.id }} + '/board/';
+    node.textContent = JSON.stringify(data);
+  })();
+</script>
+<script src="{% static 'pilot/js/kanban-react.js' %}"></script>
+{% endblock %}

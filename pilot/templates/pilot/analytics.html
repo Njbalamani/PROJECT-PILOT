@@ -1,0 +1,38 @@
+{% extends "pilot/base.html" %}
+{% load static %}
+{% block title %}Analytics — ProjectPilot{% endblock %}
+{% block page_label %}Analytics{% endblock %}
+{% block content %}
+<div class="page-head" data-animate>
+  <div><span class="kicker">Measured, never fabricated</span><h1>Project analytics</h1><p>Every figure is calculated from the organization's current projects, tasks, members and milestones.</p></div>
+  <form method="get" class="row"><select name="project" class="form-control" onchange="this.form.submit()">
+    <option value="">All projects</option>{% for project in projects %}<option value="{{ project.id }}" {% if selected_project.id == project.id %}selected{% endif %}>{{ project.code }} · {{ project.name }}</option>{% endfor %}
+  </select></form>
+</div>
+<div class="grid grid-4" data-animate>
+  <div class="card metric"><span class="label">Projects</span><span class="value">{{ metrics.total_projects }}</span><span class="foot">{{ metrics.active_projects }} active · {{ metrics.completed_projects }} complete</span></div>
+  <div class="card metric"><span class="label">Tasks</span><span class="value">{{ metrics.total_tasks }}</span><span class="foot">{{ metrics.open_tasks }} open</span></div>
+  <div class="card metric danger"><span class="label">Overdue tasks</span><span class="value">{{ metrics.overdue_tasks }}</span><span class="foot">as of {{ metrics.generated_at|slice:":10" }}</span></div>
+  <div class="card metric success"><span class="label">Completion rate</span><span class="value">{{ metrics.completion_rate }}%</span><span class="foot">{{ metrics.completed_tasks }} completed tasks</span></div>
+</div>
+<div class="grid grid-2 mt-18">
+  <section class="card"><div class="card-header"><h2>Task status distribution</h2></div><div class="chart-box"><canvas id="status-chart"></canvas></div></section>
+  <section class="card"><div class="card-header"><h2>Priority mix</h2></div><div class="chart-box"><canvas id="priority-chart"></canvas></div></section>
+</div>
+<div class="grid grid-2 mt-18">
+  <section class="card"><div class="card-header"><h2>Project progress</h2></div><div class="chart-box tall"><canvas id="progress-chart"></canvas></div></section>
+  <section class="card"><div class="card-header"><h2>Team workload</h2></div><div class="chart-box tall"><canvas id="workload-chart"></canvas></div></section>
+</div>
+{{ metrics|json_script:"pp-metrics" }}
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'pilot/vendor/chart.umd.min.js' %}"></script>
+<script src="{% static 'pilot/js/charts.js' %}"></script>
+<script>
+  const m = JSON.parse(document.getElementById('pp-metrics').textContent);
+  PPChart('status-chart', { type:'doughnut', data:{ labels:m.status_breakdown.map(x=>x.status), datasets:[{data:m.status_breakdown.map(x=>x.count), backgroundColor:['#8997b0','#5aa9ff','#9d7bff','#d4af37'], borderColor:'#0a1122', borderWidth:3}]}, options:{cutout:'68%'} });
+  PPChart('priority-chart', { type:'polarArea', data:{labels:m.priority_breakdown.map(x=>x.priority), datasets:[{data:m.priority_breakdown.map(x=>x.count), backgroundColor:['rgba(90,169,255,.7)','rgba(212,175,55,.7)','rgba(255,156,74,.7)','rgba(255,100,124,.7)']}]} });
+  PPChart('progress-chart', { type:'bar', data:{labels:m.project_progress.map(x=>x.code), datasets:[{label:'Progress %', data:m.project_progress.map(x=>x.progress), backgroundColor:'rgba(212,175,55,.65)', borderRadius:8}]}, options:{scales:{y:{max:100,ticks:{color:'#8997b0'},grid:{color:'rgba(255,255,255,.05)'}}}} });
+  PPChart('workload-chart', { type:'bar', data:{labels:m.team_workload.map(x=>x.name||x.username), datasets:[{label:'Open tasks',data:m.team_workload.map(x=>x.open_tasks),backgroundColor:'rgba(157,123,255,.65)',borderRadius:8},{label:'Logged hours',data:m.team_workload.map(x=>x.logged_hours),backgroundColor:'rgba(90,169,255,.55)',borderRadius:8}]} });
+</script>
+{% endblock %}

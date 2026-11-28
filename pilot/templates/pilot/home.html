@@ -1,0 +1,19 @@
+{% extends "pilot/base.html" %}
+{% block title %}ProjectPilot — Enterprise delivery intelligence{% endblock %}
+{% block page_label %}Welcome{% endblock %}
+{% block content %}
+<section class="card" data-animate style="padding:54px;max-width:980px;margin:42px auto;text-align:center">
+  <span class="kicker">Plan · Execute · Analyse</span>
+  <h1 style="font-size:clamp(36px,6vw,66px);letter-spacing:-2.5px;margin:14px 0;color:#fff">Command every project from one <span class="gold">cockpit</span>.</h1>
+  <p class="muted" style="font-size:17px;max-width:720px;margin:0 auto 26px">ProjectPilot unifies organizations, portfolios, tasks, collaboration, time tracking and predictive delivery insight in a secure enterprise workspace.</p>
+  <div class="row" style="justify-content:center">
+    <a class="btn btn-primary" href="{% url 'signup' %}">Create your organization</a>
+    <a class="btn" href="{% url 'login' %}">Sign in</a>
+  </div>
+</section>
+<div class="grid grid-3 mt-18" data-animate>
+  <div class="card"><h3 class="gold">Portfolio control</h3><p class="muted">Workspaces, teams, milestones and role-based access with organization-level isolation.</p></div>
+  <div class="card"><h3 class="gold">Live Kanban</h3><p class="muted">Drag-and-drop task flow backed by an authenticated WebSocket channel and real data.</p></div>
+  <div class="card"><h3 class="gold">Predictive insight</h3><p class="muted">Evidence-based predictions for priorities, overdue work, schedule risk and capacity.</p></div>
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "pilot/base.html" %}
+{% block title %}{{ current_organization.name }} — ProjectPilot{% endblock %}
+{% block page_label %}{{ current_organization.name }}{% endblock %}
+{% block content %}
+<div class="page-head" data-animate>
+  <div><span class="kicker">Organization workspace</span><h1>{{ current_organization.name }}</h1><p>{{ current_organization.description|default:"Manage workspaces, teams, members and access." }}</p></div>
+  <div class="head-actions"><a class="btn btn-primary" href="{% url 'project-create' %}">+ New project</a></div>
+</div>
+
+<div class="grid grid-4" data-animate>
+  <div class="card metric"><span class="label">Members</span><span class="value">{{ current_organization.memberships.count }}</span></div>
+  <div class="card metric"><span class="label">Workspaces</span><span class="value">{{ workspaces|length }}</span></div>
+  <div class="card metric"><span class="label">Teams</span><span class="value">{{ teams|length }}</span></div>
+  <div class="card metric"><span class="label">Projects</span><span class="value">{{ current_organization.projects.count }}</span></div>
+</div>
+
+<div class="grid grid-2 mt-18">
+  <section class="card" data-animate>
+    <div class="card-header"><h2>Members &amp; roles</h2></div>
+    <div class="table-wrap"><table><thead><tr><th>Member</th><th>Role</th></tr></thead><tbody>
+      {% for membership in members %}<tr><td>{{ membership.user.get_full_name }}<br><small class="muted">@{{ membership.user.username }}</small></td><td><span class="badge gold">{{ membership.get_role_display }}</span></td></tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+  <section class="card" data-animate>
+    <div class="card-header"><h2>Workspaces</h2></div>
+    <ul class="list">{% for workspace in workspaces %}<li><div class="spread"><div><strong>{{ workspace.name }}</strong><br><small class="muted">{{ workspace.description|default:"No description" }}</small></div><span class="badge blue">{{ workspace.projects.count }} projects</span></div></li>{% empty %}<li class="muted">No workspaces yet.</li>{% endfor %}</ul>
+  </section>
+</div>
+
+{% if can_manage %}
+<div class="grid grid-2 mt-18">
+  <section class="card">
+    <div class="card-header"><h3>Create workspace</h3></div>
+    <form method="post" class="form-grid">{% csrf_token %}<input type="hidden" name="action" value="workspace">
+      {% for field in workspace_form %}<div class="field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+      <button class="btn btn-primary" type="submit">Create workspace</button>
+    </form>
+  </section>
+  <section class="card">
+    <div class="card-header"><h3>Create team</h3></div>
+    <form method="post" class="form-grid">{% csrf_token %}<input type="hidden" name="action" value="team">
+      {% for field in team_form %}<div class="field">{{ field.label_tag }}{{ field }}{{ field.errors }}{{ field.help_text }}</div>{% endfor %}
+      <button class="btn btn-primary" type="submit">Create team</button>
+    </form>
+  </section>
+</div>
+{% endif %}
+{% endblock %}
